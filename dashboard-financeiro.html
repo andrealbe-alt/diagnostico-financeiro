@@ -1,0 +1,1219 @@
+<title>Metta · Painel Executivo</title>
+<meta name="description" content="Dashboard financeiro executivo do Grupo Metta — promotora de crédito. Julho e Agosto/2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0A0D13; --panel:#131822; --panel2:#1A212E; --elev:#212a3a;
+  --line:#28313f; --line-soft:#1f2733;
+  --ink:#EAEFF7; --ink2:#96A3B7; --ink3:#5E6B80;
+  --accent:#5B9BFF; --accent-dim:#26405f;
+  --good:#35C08A; --good-dim:#173c31; --warn:#E6A93A; --warn-dim:#3d3018; --crit:#E5565B; --crit-dim:#3d1e21;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#9085e9;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  --sans:'Archivo',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --r:12px; --shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 8px 24px -14px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(1200px 600px at 80% -10%, rgba(91,155,255,.06), transparent 60%);}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+a{color:var(--accent);text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1360px;margin:0 auto;padding:0 24px}
+
+/* ---------- top command bar ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(10,13,19,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:18px;padding:13px 0}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#1d2636,#0e1420);
+  border:1px solid #2c3646;display:grid;place-items:center;flex:none;box-shadow:var(--shadow)}
+.mark span{font-weight:800;font-size:16px;color:var(--accent);letter-spacing:-.03em}
+.brand .t1{font-size:14.5px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.brand .t2{font-size:11px;color:var(--ink3);letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.spacer{flex:1}
+.period{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:4px}
+.period button{font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink2);background:none;
+  border:0;padding:7px 14px;border-radius:7px;cursor:pointer;transition:.15s;white-space:nowrap}
+.period button:hover{color:var(--ink)}
+.period button[aria-pressed=true]{background:var(--accent);color:#04070d;box-shadow:0 2px 10px -2px rgba(91,155,255,.5)}
+.asof{font-size:11px;color:var(--ink3);text-align:right;line-height:1.35}
+.asof b{color:var(--ink2);font-weight:600}
+
+/* ---------- tabs ---------- */
+nav.tabs{position:sticky;top:61px;z-index:40;background:rgba(10,13,19,.9);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs .wrap{display:flex;gap:4px}
+.tabs button{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink2);background:none;border:0;
+  padding:14px 4px;margin-right:22px;cursor:pointer;position:relative;white-space:nowrap;transition:.15s;
+  display:flex;align-items:center;gap:8px}
+.tabs button .tn{font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs button[aria-selected=true] .tn{color:var(--accent)}
+.tabs button[aria-selected=true]::after{content:'';position:absolute;left:0;right:22px;bottom:-1px;height:2px;
+  background:var(--accent);border-radius:2px}
+
+main{padding:26px 0 80px}
+.tabpane{display:none;animation:fade .35s ease}
+.tabpane.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- section titles ---------- */
+.sect{display:flex;align-items:baseline;gap:12px;margin:34px 0 15px}
+.sect:first-child{margin-top:4px}
+.sect h2{font-size:16px;letter-spacing:-.01em}
+.sect .ey{font-family:var(--mono);font-size:11px;color:var(--ink3);letter-spacing:.05em}
+.sect .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.lead{color:var(--ink2);font-size:13px;max-width:70ch;margin:-6px 0 18px}
+
+/* ---------- cards / grid ---------- */
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:linear-gradient(180deg,var(--panel),#10151d);border:1px solid var(--line);border-radius:var(--r);
+  padding:18px;box-shadow:var(--shadow)}
+.card.pad0{padding:0;overflow:hidden}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 0}
+.chead h3{font-size:13.5px}
+.chead .hint{font-size:11px;color:var(--ink3)}
+
+/* ---------- KPI ---------- */
+.kpi{position:relative;overflow:hidden}
+.kpi .lab{font-size:11.5px;color:var(--ink2);font-weight:600;letter-spacing:.02em;text-transform:uppercase;
+  display:flex;align-items:center;gap:6px}
+.kpi .val{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.03em;margin:9px 0 2px;line-height:1}
+.kpi .sub{font-size:11.5px;color:var(--ink3)}
+.kpi .foot{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.kpi .accentbar{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:.0}
+.kpi.hl .accentbar{opacity:.9}
+.badge{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11.5px;font-weight:600;
+  padding:3px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.badge.up{color:var(--good);background:var(--good-dim);border-color:#1f5544}
+.badge.down{color:var(--crit);background:var(--crit-dim);border-color:#5a2a2d}
+.badge.flat{color:var(--ink2);background:var(--panel2);border-color:var(--line)}
+.badge svg{width:11px;height:11px}
+.chip{font-size:11px;color:var(--ink3);font-family:var(--mono)}
+.trend{font-size:11px;color:var(--ink3)}
+
+/* ---------- tables ---------- */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-weight:600;
+  position:sticky;top:0;background:var(--panel)}
+tbody tr:hover{background:rgba(91,155,255,.04)}
+td.num,th.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.total td{border-top:1px solid var(--line);border-bottom:none;font-weight:600;color:var(--ink)}
+tr.sub td:first-child{padding-left:26px;color:var(--ink2)}
+tr.head td{color:var(--ink);font-weight:600;background:rgba(255,255,255,.015)}
+.avpill{display:inline-block;min-width:44px;text-align:right;color:var(--ink3);font-size:11.5px}
+.pos{color:var(--good)} .neg{color:var(--crit)} .muted{color:var(--ink3)}
+
+/* ---------- charts ---------- */
+.chart{width:100%;display:block}
+.chart text{font-family:var(--mono);fill:var(--ink3);font-size:10px}
+.axislab{fill:var(--ink2)!important}
+.gridline{stroke:var(--line-soft);stroke-width:1}
+.tip{position:fixed;pointer-events:none;z-index:100;background:#0d1219;border:1px solid var(--elev);
+  border-radius:9px;padding:9px 11px;font-size:12px;box-shadow:0 12px 30px -8px rgba(0,0,0,.8);opacity:0;
+  transition:opacity .12s;max-width:260px}
+.tip .tt{font-weight:600;margin-bottom:5px;font-size:12px}
+.tip .tr{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.tip .tr .k{display:flex;align-items:center;gap:6px;color:var(--ink2)}
+.tip .sw{width:9px;height:9px;border-radius:2px;flex:none}
+.tip .v{font-family:var(--mono);font-weight:600}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:12px 18px 4px;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:11px;height:11px;border-radius:3px;flex:none}
+
+/* ---------- consulta financeira ---------- */
+.consulta{background:linear-gradient(180deg,#141b28,#0f141d);border:1px solid var(--accent-dim)}
+.searchbox{display:flex;align-items:center;gap:11px;background:var(--bg);border:1px solid var(--line);
+  border-radius:11px;padding:12px 15px}
+.searchbox svg{width:18px;height:18px;color:var(--ink3);flex:none}
+.searchbox input{flex:1;background:none;border:0;color:var(--ink);font-family:var(--sans);font-size:15px;outline:none}
+.searchbox input::placeholder{color:var(--ink3)}
+.suggest{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.suggest button{font-family:var(--sans);font-size:12px;color:var(--ink2);background:var(--panel);
+  border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer;transition:.15s}
+.suggest button:hover{border-color:var(--accent);color:var(--ink)}
+.suggest button.on{background:var(--accent);color:#04070d;border-color:var(--accent)}
+#consultaResult{margin-top:22px}
+
+/* ---------- alerts ---------- */
+.alert{display:flex;gap:14px;padding:15px 17px;border-radius:11px;border:1px solid var(--line);
+  background:var(--panel);align-items:flex-start}
+.alert .dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.alert.r{border-left:3px solid var(--crit)} .alert.r .dot{background:var(--crit)}
+.alert.y{border-left:3px solid var(--warn)} .alert.y .dot{background:var(--warn)}
+.alert.g{border-left:3px solid var(--good)} .alert.g .dot{background:var(--good)}
+.alert .atitle{font-weight:600;font-size:13.5px;margin-bottom:3px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.alert .abody{font-size:12.5px;color:var(--ink2)}
+.alert .aimp{font-family:var(--mono);font-size:12px;font-weight:600;margin-top:6px;color:var(--ink)}
+.sev{font-size:10px;font-family:var(--mono);font-weight:600;padding:2px 7px;border-radius:5px;letter-spacing:.04em}
+.sev.r{color:var(--crit);background:var(--crit-dim)} .sev.y{color:var(--warn);background:var(--warn-dim)}
+.sev.g{color:var(--good);background:var(--good-dim)}
+
+/* ---------- insights ---------- */
+.insight{border:1px solid var(--line);border-radius:12px;padding:17px 18px;background:var(--panel);
+  display:grid;grid-template-columns:1fr;gap:11px}
+.insight .ihead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.insight .prob{font-weight:600;font-size:14px}
+.insight .row{display:flex;gap:11px;font-size:12.5px}
+.insight .row .k{color:var(--ink3);min-width:118px;flex:none;font-weight:600}
+.insight .row .v{color:var(--ink2)}
+.insight .row .v b{color:var(--ink);font-weight:600}
+.prio{font-size:10.5px;font-family:var(--mono);font-weight:600;padding:3px 9px;border-radius:6px}
+.prio.r{color:var(--crit);background:var(--crit-dim)} .prio.y{color:var(--warn);background:var(--warn-dim)}
+.prio.g{color:var(--good);background:var(--good-dim)}
+
+/* ---------- misc ---------- */
+.note{font-size:11.5px;color:var(--ink3);font-style:italic;margin-top:10px;display:flex;gap:7px;align-items:flex-start}
+.note svg{width:13px;height:13px;flex:none;margin-top:2px}
+.na{color:var(--ink3);font-style:italic}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.statline{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13px}
+.statline:last-child{border:0}
+.statline .k{color:var(--ink2)} .statline .v{font-family:var(--mono);font-weight:600}
+.foot{color:var(--ink3);font-size:11.5px;border-top:1px solid var(--line);margin-top:30px;padding:22px 0;line-height:1.6}
+.bignum{font-family:var(--mono);font-size:20px;font-weight:600;letter-spacing:-.02em}
+.mini{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px 0}
+.bar-track{height:8px;border-radius:5px;background:var(--panel2);overflow:hidden}
+.bar-fill{height:100%;border-radius:5px}
+.tag{font-family:var(--mono);font-size:10.5px;color:var(--ink3);border:1px solid var(--line);border-radius:5px;padding:2px 6px}
+
+@media(max-width:1080px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.g4,.g3,.g2{grid-template-columns:1fr}.bar{flex-wrap:wrap}.asof{display:none}
+  .brand .t2{display:none}.wrap{padding:0 15px}.insight .row{flex-direction:column;gap:2px}
+  .insight .row .k{min-width:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <div class="mark"><span>M</span></div>
+      <div>
+        <div class="t1">Grupo Metta — Painel Executivo</div>
+        <div class="t2">Controladoria · Promotora de Crédito</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="period" role="group" aria-label="Período de análise">
+      <button data-period="Julho" aria-pressed="false">Julho</button>
+      <button data-period="Agosto" aria-pressed="true">Agosto</button>
+      <button data-period="Acumulado" aria-pressed="false">Acumulado</button>
+    </div>
+    <div class="asof">
+      <div><b id="asofPeriod">Agosto/2026</b></div>
+      <div>vs. Julho · dados até 31/08</div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Seções do painel">
+  <div class="wrap">
+    <button role="tab" aria-selected="true"  data-tab="overview"><span class="tn">01</span> Executive Overview</button>
+    <button role="tab" aria-selected="false" data-tab="dre"><span class="tn">02</span> DRE &amp; Resultado</button>
+    <button role="tab" aria-selected="false" data-tab="receita"><span class="tn">03</span> Receitas &amp; Comissões</button>
+    <button role="tab" aria-selected="false" data-tab="despesas"><span class="tn">04</span> Despesas &amp; Impostos</button>
+    <button role="tab" aria-selected="false" data-tab="caixa"><span class="tn">05</span> Cash Flow &amp; Alertas</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- 01 OVERVIEW -->
+  <section id="overview" class="tabpane active" role="tabpanel">
+    <div class="sect"><span class="ey">01</span><h2>Executive Overview</h2><div class="rule"></div>
+      <span class="chip" id="ovPeriodTag">Agosto/2026</span></div>
+    <p class="lead" id="ovNarr"></p>
+    <div class="grid g4" id="kpis"></div>
+
+    <div class="sect" style="margin-top:30px"><span class="ey">▍</span><h2>Receita × Despesas × Resultado</h2><div class="rule"></div></div>
+    <div class="grid g2">
+      <div class="card pad0">
+        <div class="chead"><h3>Evolução mensal — Receita, Custo total e Lucro operacional</h3><span class="hint">R$ · realizado</span></div>
+        <div id="chartRDE"></div>
+      </div>
+      <div class="card pad0">
+        <div class="chead"><h3>Margens — evolução %</h3><span class="hint">sobre receita</span></div>
+        <div id="chartMargins"></div>
+      </div>
+    </div>
+
+    <div class="sect"><span class="ey">▍</span><h2>Leitura rápida da diretoria</h2><div class="rule"></div></div>
+    <div class="grid g3" id="quickread"></div>
+  </section>
+
+  <!-- 02 DRE -->
+  <section id="dre" class="tabpane" role="tabpanel">
+    <div class="sect"><span class="ey">02</span><h2>DRE Gerencial</h2><div class="rule"></div></div>
+    <p class="lead">Estrutura por competência dos lançamentos. Julho, Agosto, acumulado, variação e % sobre a receita própria. <b>Fluxo de caixa ≠ DRE</b> — repasses ao grupo e aplicações em CDB aparecem no Cash Flow, não como despesa de resultado.</p>
+    <div class="card pad0">
+      <div class="tbl-wrap"><table id="dreTable"></table></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card pad0">
+        <div class="chead"><h3>Waterfall — como o resultado se formou</h3><span class="hint" id="wfTag">Agosto</span></div>
+        <div id="chartWaterfall"></div>
+      </div>
+      <div class="card pad0">
+        <div class="chead"><h3>Auditoria de margens — realizado × meta</h3><span class="hint">Agosto</span></div>
+        <div id="marginAudit" style="padding:8px 18px 18px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 RECEITAS -->
+  <section id="receita" class="tabpane" role="tabpanel">
+    <div class="sect"><span class="ey">03</span><h2>Receitas &amp; Comissões</h2><div class="rule"></div></div>
+    <p class="lead">Receita própria da Metta — comissão paga pelos bancos/financeiras sobre os contratos originados. Composição por parceiro e análise de concentração.</p>
+    <div class="grid g4" id="recKpis"></div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card pad0">
+        <div class="chead"><h3>Receita por banco parceiro</h3><span class="hint">comissão originada · R$</span></div>
+        <div id="chartBanks"></div>
+      </div>
+      <div class="card">
+        <div class="chead" style="padding:0 0 4px"><h3>Concentração de originação</h3><span class="hint">% da receita de comissões</span></div>
+        <div id="concTable" style="margin-top:8px"></div>
+        <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <span id="concNote"></span></div>
+      </div>
+    </div>
+
+    <div class="sect"><span class="ey">💰</span><h2>Comissões de Promotores</h2><div class="rule"></div></div>
+    <div class="grid g4" id="comKpis"></div>
+    <div class="card pad0" style="margin-top:14px">
+      <div class="chead"><h3>Custo total com pessoas — comissão variável × folha fixa</h3><span class="hint">Agosto</span></div>
+      <div id="chartPeople"></div>
+    </div>
+    <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <span>Detalhamento por promotor: a base contém 39 (jul) e 47 (ago) beneficiários, mas as descrições de agosto vêm prefixadas com dados de PIX ("Pix Enviado 53 828 478…"), o que impede uma soma confiável por nome sem normalização. <b>Comissão por produto/banco individual: informação não disponível na base</b> — os lançamentos de comissão não trazem o contrato de origem.</span></div>
+  </section>
+
+  <!-- 04 DESPESAS -->
+  <section id="despesas" class="tabpane" role="tabpanel">
+    <div class="sect"><span class="ey">🔎</span><h2>Consulta Financeira</h2><div class="rule"></div></div>
+    <div class="card consulta">
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="consultaInput" type="text" placeholder="Digite uma categoria: comissão, aluguel, impostos, marketing, softwares, repasse…" autocomplete="off">
+      </div>
+      <div class="suggest" id="suggest"></div>
+      <div id="consultaResult"></div>
+    </div>
+
+    <div class="sect"><span class="ey">▍</span><h2>Ranking de despesas — onde estamos gastando</h2><div class="rule"></div>
+      <span class="chip" id="rankTag">Agosto</span></div>
+    <p class="lead">Despesas de resultado (custo variável + custo fixo + marketing + investimentos), maior → menor. Não inclui repasses ao grupo nem aplicações — esses são movimentações de caixa (ver Cash Flow).</p>
+    <div class="card pad0"><div id="expRanking" style="padding:8px 6px 10px"></div></div>
+
+    <div class="sect"><span class="ey">🧾</span><h2>Painel Tributário</h2><div class="rule"></div></div>
+    <div class="grid g4" id="taxKpis"></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card pad0">
+        <div class="chead"><h3>Tributos apurados — Julho × Agosto</h3><span class="hint">PIS · COFINS · ISS · R$</span></div>
+        <div id="chartTax"></div>
+      </div>
+      <div class="card">
+        <div class="chead" style="padding:0 0 6px"><h3>Calendário de desembolso — próximos vencimentos</h3><span class="hint">a pagar</span></div>
+        <div id="taxCal" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <span>Regime: Lucro Real (PIS/COFINS não-cumulativo). Alíquota de ISS a confirmar com a contabilidade — a guia de julho equivale a 2,87% do faturamento, enquanto o painel provisiona 5%.</span></div>
+  </section>
+
+  <!-- 05 CASH FLOW -->
+  <section id="caixa" class="tabpane" role="tabpanel">
+    <div class="sect"><span class="ey">05</span><h2>Cash Flow</h2><div class="rule"></div></div>
+    <p class="lead">Visão de caixa (banco), distinta do resultado (DRE). Inclui aplicações em CDB e repasses ao grupo, que saem da conta mas não são despesa de operação. <b>Realizado</b> até 31/08; <b>projetado</b> de setembro em diante.</p>
+    <div class="grid g4" id="cashKpis"></div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card pad0">
+        <div class="chead"><h3>Composição das saídas de caixa — Agosto</h3><span class="hint">visão banco · R$</span></div>
+        <div id="chartOutflow"></div>
+      </div>
+      <div class="card pad0">
+        <div class="chead"><h3>Projeção de caixa — saldo acumulado</h3><span class="hint">realizado + projetado · R$</span></div>
+        <div id="chartProjection"></div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="chead" style="padding:0 0 8px"><h3>Compromissos futuros — Contas a Pagar</h3><span class="hint">posição 01/09</span></div>
+        <div id="apList"></div>
+      </div>
+      <div class="card">
+        <div class="chead" style="padding:0 0 8px"><h3>Repasses ao grupo por empresa</h3><span class="hint">acumulado Jul+Ago · R$</span></div>
+        <div id="icList"></div>
+        <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <span>Repasses consomem 51% da receita de agosto (teto de referência 35%). Maior saída de caixa do mês.</span></div>
+      </div>
+    </div>
+
+    <div class="sect"><span class="ey">🚨</span><h2>Financial Alerts</h2><div class="rule"></div></div>
+    <div class="grid g2" id="alerts"></div>
+
+    <div class="sect"><span class="ey">📋</span><h2>Executive Financial Analysis</h2><div class="rule"></div></div>
+    <div class="card" id="execAnalysis" style="line-height:1.7"></div>
+
+    <div class="sect"><span class="ey">🎯</span><h2>Insights &amp; Action Plan</h2><div class="rule"></div></div>
+    <div class="grid g2" id="insights"></div>
+  </section>
+
+  <div class="foot wrap" style="padding-left:0;padding-right:0">
+    <b style="color:var(--ink2)">Fonte:</b> Controle_Financeiro_GrupoMetta_v18.1.1 — abas DRE Gerencial, Painel, Apuração de Impostos, Julho, Agosto, Projeção de Caixa e Contas a Pagar. Todos os valores são extraídos da base; nenhum número foi estimado. Períodos analisados: Julho e Agosto/2026 (estrutura preparada para novos meses).<br>
+    <b style="color:var(--ink2)">Convenções:</b> AV% = análise vertical (% sobre receita própria) · AH% = variação horizontal (Ago vs Jul) · "Informação não disponível na base de dados" é indicada onde os dados não permitem o detalhe.
+  </div>
+</main>
+
+<div class="tip" id="tip"></div>
+
+<script>
+/* =================== DATA (extraída da base — nada estimado) =================== */
+const BRL0=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const BRL2=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:2});
+const NUM=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});
+const fmt=v=>BRL0.format(v);
+const fmtK=v=>{const a=Math.abs(v);if(a>=1e6)return (v/1e6).toFixed(v%1e6===0?0:1).replace('.',',')+'M';if(a>=1e3)return Math.round(v/1e3)+'k';return NUM.format(v);};
+const pct=(v,d=1)=>(v*100).toFixed(d).replace('.',',')+'%';
+const pp=(v,d=1)=>(v>=0?'+':'')+(v*100).toFixed(d).replace('.',',')+' p.p.';
+const gr=(cur,prev)=>prev?(cur-prev)/prev:null;
+
+const D={
+ months:['Julho','Agosto'],
+ dre:{ // por competência
+  labels:['Julho','Agosto'],
+  receitaBruta:[715766.76,1120070.97],
+  comissoesBanco:[714721.99,1109442.55],
+  outrasEntradas:[1044.77,0],
+  devolucoes:[0,10628.42],
+  custoVar:[149322.38,289231.94],
+  impostosFat:[28542.44,85857.83],
+  comPromotor:[117579.94,172541.41],
+  comCorretor:[3200,29832.70],
+  margemContrib:[566444.38,830839.03],
+  custoFixo:[59843.55,123056.36],
+  despAdmin:[45556.95,82551.88],
+  pessoal:[14286.60,40504.48],
+  proLabore:[0,0],
+  lucroOper:[506600.83,707782.67],
+  marketing:[3397.02,11600.40],
+  invest:[4326.86,114215.00],
+  resultOper:[498876.95,581967.27],
+  repasses:[428409.43,573357.06],
+  irpjcsll:[0,0],
+  resultLiq:[70467.52,8610.21],
+  financeiro:[-125157.47,105752.95]
+ },
+ banks:{ // receita comissões por parceiro
+  Julho:[['NEO',346449.94],['REVO',219606.78],['Futuro',147713.38],['Eagle',951.89]],
+  Agosto:[['NEO',756115.73],['REVO',274581.59],['Verbin',33532.78],['Eagle',27213.58],['Futuro',17998.87]]
+ },
+ // Empresa (administrativas) detalhado por mês
+ empresa:{
+  Julho:[['Aluguel e condomínio',25826.54],['Jurídico',4863.00],['Manutenção e limpeza',3700.52],['Softwares e sistemas',2929.90],['Contabilidade',2261.25],['Adm. (outras)',1460.50],['Água e esgoto',1310.72],['Energia elétrica',1111.89],['Segurança/monitoramento',921.75],['Confraternizações/eventos',501.00],['Material de escritório',479.97],['Internet e telefonia',189.91]],
+  Agosto:[['Aluguel e condomínio',26426.54],['Confraternizações/eventos',19827.68],['Softwares e sistemas',8855.67],['Adm. (outras)',7218.93],['Manutenção e limpeza',5499.98],['Contabilidade',4809.00],['Jurídico',3310.07],['Copa e cozinha',2957.76],['Material de escritório',1813.67],['Segurança/monitoramento',902.50],['Energia elétrica',702.31],['Internet e telefonia',179.32],['Imposto prefeitura',48.45]]
+ },
+ pessoalDet:{
+  Julho:[['Salário operacional',10982.26],['Bônus/ajuda de custo',3304.34]],
+  Agosto:[['Salário operacional',24764.58],['Bônus/ajuda de custo',15739.90]]
+ },
+ investDet:{
+  Julho:[['Obras e benfeitorias',2200.00],['Despesas — outros',2126.86]],
+  Agosto:[['Obras e benfeitorias',66414.45],['Despesas — outros',47800.55]]
+ },
+ tax:{
+  apurado:{PIS:[11810.15,18481.17],COFINS:[54398.27,85125.39],ISS:[35788.34,56003.55]},
+  totalApurado:[101996.76,159610.11],
+  aPagarMes:159610.11, // set (ref ago), vence 25/09
+  atraso:[['ISS Julho/26 — venceu 31/08',20574.72],['5 DARFs — vencem 15/09',188.14]],
+  irpjcsllProv:39559.29, // trimestre, vence 31/10
+  totalDesembolsoSet:159798.25,
+  calendario:[['25/09','Impostos s/ faturamento (ref. ago)',159610.11,'r'],
+              ['15/09','DARFs em atraso',188.14,'r'],
+              ['31/10','IRPJ/CSLL — fechamento 3º tri',39559.29,'y'],
+              ['25/10','Impostos s/ faturamento (ref. set)',121581.00,'g'],
+              ['25/11','Impostos s/ faturamento (ref. out)',126440.25,'g']],
+  pagoJul:65331.56
+ },
+ cash:{
+  saldoInicialJul:107211.54,
+  saldoFimAgo:166884.75,
+  saidasAgoTotal:1647460.76,
+  outflow:[['Intercompany (repasses)',573357.06],['Aplicações em CDB',536000.00],['Custo variável',289231.94],['Empresa (adm.)',82551.88],['Investimentos (obras)',66414.45],['Despesas — outros',47800.55],['Pessoal',40504.48],['Marketing',11600.40]],
+  projLabels:['Ago','Set','Out','Nov','Dez','Jan','Fev'],
+  projSaldo:[166884.75,244881.58,325676.04,406470.51,487264.97,568059.43,648853.90],
+  projRealizadoIdx:0,
+  resultProxMes:77996.83,
+  caixa6m:648853.90
+ },
+ ap:{vencidas:0,venceHoje:0,prox7:22034.05,prox30:73210.37,totalAberto:281795.14,cartao:40867.54},
+ intercompany:[['Tibre',464006.77],['Duplic',369182.00],['Raphaella',67040.91],['EEM',55912.87],['Fernanda',45443.94],['Outros',180.00]],
+ marginAudit:[
+  ['Margem de contribuição (T1)',0.74,0.75,'min'],
+  ['Margem operacional (T2)',0.63,0.55,'min'],
+  ['Margem líquida',0.01,0.12,'min'],
+  ['Margem de segurança',0.01,0.25,'min'],
+  ['Custo variável / receita',0.26,0.25,'max'],
+  ['Custo fixo / receita',0.11,0.12,'max'],
+  ['Repasses ao grupo / receita',0.51,0.35,'max'],
+  ['Impostos s/ fat. / receita',0.08,0.14,'max']
+ ],
+ pe:{Julho:null,Agosto:1108463.37}, // ponto de equilíbrio
+ margemSeg:{Agosto:0.01}
+};
+const SER=['#3987e5','#d95926','#199e70','#c98500','#d55181','#9085e9'];
+
+/* =================== tooltip =================== */
+const tip=document.getElementById('tip');
+function showTip(html,x,y){tip.innerHTML=html;tip.style.opacity=1;
+  const w=tip.offsetWidth,h=tip.offsetHeight;let nx=x+14,ny=y-h-10;
+  if(nx+w>innerWidth-8)nx=x-w-14;if(ny<8)ny=y+18;
+  tip.style.left=nx+'px';tip.style.top=ny+'px';}
+function hideTip(){tip.style.opacity=0;}
+
+/* =================== helpers =================== */
+function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function badge(g,{invert=false,digits=1}={}){
+  if(g==null)return `<span class="badge flat">—</span>`;
+  const up=g>=0, good=invert?!up:up;
+  const cls=Math.abs(g)<0.0005?'flat':(good?'up':'down');
+  const arrow=up?'M8 4l4 6H4z':'M8 12l-4-6h8z';
+  return `<span class="badge ${cls}"><svg viewBox="0 0 16 16" fill="currentColor"><path d="${arrow}"/></svg>${(g>=0?'+':'')}${(g*100).toFixed(digits).replace('.',',')}%</span>`;
+}
+function idx(period){return period==='Julho'?0:period==='Agosto'?1:-1;} // -1 acumulado
+let PERIOD='Agosto';
+
+/* value getter honoring period (acumulado = soma) */
+function dv(key){const a=D.dre[key];if(!a)return null;
+  if(PERIOD==='Julho')return a[0];if(PERIOD==='Agosto')return a[1];return a[0]+a[1];}
+function dprev(key){ // período anterior para comparação
+  const a=D.dre[key];if(PERIOD==='Agosto')return a[0];return null;} // Julho não tem anterior; Acumulado sem base
+
+/* =================== 01 OVERVIEW =================== */
+function renderKPIs(){
+  const rb=dv('receitaBruta'), prevRb=dprev('receitaBruta');
+  const rl=dv('receitaBruta')-dv('devolucoes'); // receita líquida de devoluções? manter bruta; usamos MC etc
+  const cv=dv('custoVar'), mc=dv('margemContrib'), cf=dv('custoFixo'),
+        ebit=dv('lucroOper'), rliq=dv('resultLiq');
+  const recLiq=dv('receitaBruta')-dv('impostosFat'); // receita líquida de impostos
+  const mcPct=mc/rb, ebitPct=ebit/rb, rlPct=rliq/rb;
+  // previous ratios
+  const P={rb:D.dre.receitaBruta[0],mc:D.dre.margemContrib[0],ebit:D.dre.lucroOper[0],rliq:D.dre.resultLiq[0],
+           cv:D.dre.custoVar[0],cf:D.dre.custoFixo[0],recLiq:D.dre.receitaBruta[0]-D.dre.impostosFat[0]};
+  const showCmp=PERIOD==='Agosto';
+  const cards=[
+   {lab:'Receita Bruta',val:fmt(rb),sub:'Comissões dos bancos',g:showCmp?gr(rb,P.rb):null,hl:true},
+   {lab:'Receita Líquida',val:fmt(recLiq),sub:'após impostos s/ faturamento',g:showCmp?gr(recLiq,P.recLiq):null},
+   {lab:'Custo Variável',val:fmt(cv),sub:pct(cv/rb)+' da receita',g:showCmp?gr(cv,P.cv):null,invert:true},
+   {lab:'Margem de Contribuição',val:fmt(mc),sub:pct(mcPct)+' da receita',g:showCmp?gr(mc,P.mc):null,extra:showCmp?pp(mcPct-P.mc/P.rb):''},
+   {lab:'Custos / Despesas Fixas',val:fmt(cf),sub:pct(cf/rb)+' da receita',g:showCmp?gr(cf,P.cf):null,invert:true},
+   {lab:'EBIT (Lucro Operacional)',val:fmt(ebit),sub:pct(ebitPct)+' da receita',g:showCmp?gr(ebit,P.ebit):null,hl:true,extra:showCmp?pp(ebitPct-P.ebit/P.rb):''},
+   {lab:'Resultado Líquido',val:fmt(rliq),sub:pct(rlPct)+' da receita',g:showCmp?gr(rliq,P.rliq):null,hl:true},
+   {lab:'Repasses ao Grupo',val:fmt(dv('repasses')),sub:pct(dv('repasses')/rb)+' da receita',g:showCmp?gr(dv('repasses'),D.dre.repasses[0]):null,invert:true}
+  ];
+  const box=document.getElementById('kpis');box.innerHTML='';
+  cards.forEach(c=>{
+    const d=el('div','card kpi'+(c.hl?' hl':''));
+    d.innerHTML=`<div class="accentbar"></div>
+      <div class="lab">${c.lab}</div>
+      <div class="val">${c.val}</div>
+      <div class="sub">${c.sub}</div>
+      <div class="foot">${showCmp?badge(c.g,{invert:c.invert}):'<span class="chip">'+(PERIOD==='Acumulado'?'Jul+Ago':'sem base anterior')+'</span>'}
+        ${c.extra?'<span class="trend">'+c.extra+'</span>':''}</div>`;
+    box.appendChild(d);
+  });
+  // narrative
+  const nr=document.getElementById('ovNarr');
+  if(PERIOD==='Agosto'){
+    nr.innerHTML=`Em <b>agosto</b> a receita cresceu <b class="pos">+56,5%</b> (${fmt(715766.76)} → ${fmt(1120070.97)}), mas o <b>resultado líquido caiu ${badge(gr(8610.21,70467.52)).replace(/<[^>]+>/g,m=>m)}</b> para ${fmt(8610.21)}. O EBIT subiu para ${fmt(707782.67)}; o que consumiu o resultado ficou <b>abaixo do EBIT</b>: investimentos/obras (${fmt(114215)}) e repasses ao grupo (${fmt(573357.06)}, 51% da receita). A margem de contribuição recuou de 79% para 74%.`;
+  }else if(PERIOD==='Julho'){
+    nr.innerHTML=`<b>Julho</b> — primeiro mês lançado. Receita ${fmt(715766.76)}, margem de contribuição de <b>79%</b> e resultado líquido de ${fmt(70467.52)} (10% da receita). Base de comparação para agosto.`;
+  }else{
+    nr.innerHTML=`<b>Acumulado Jul+Ago</b> — receita ${fmt(1835837.73)}, margem de contribuição de 76% e resultado líquido de ${fmt(79077.73)} (4% da receita). Dois meses lançados dos doze.`;
+  }
+  document.getElementById('ovPeriodTag').textContent = PERIOD==='Acumulado'?'Jul + Ago':PERIOD+'/2026';
+  document.getElementById('asofPeriod').textContent = PERIOD==='Acumulado'?'Jul + Ago 2026':PERIOD+'/2026';
+}
+
+function renderQuickRead(){
+  const box=document.getElementById('quickread');
+  const items=[
+   ['Qual a principal despesa?','Comissão de promotor',fmt(D.dre.comPromotor[1]),'15,4% da receita · custo variável nº 1'],
+   ['Qual despesa mais cresceu?','Investimentos / obras',fmt(114215),'de '+fmt(4326.86)+' → +2.539% (obras + despesas outros)'],
+   ['Quanto de comissão a promotores?',fmt(D.dre.comPromotor[1]),'+46,7% vs jul','abaixo do crescimento da receita (+56,5%)'],
+   ['Quanto de imposto a pagar?',fmt(159798.25),'a desembolsar em setembro','+ IRPJ/CSLL '+fmt(39559.29)+' (31/10)'],
+   ['Margem melhorou ou piorou?','Piorou',pp(0.74-0.79),'contribuição 79% → 74%; líquida 10% → 1%'],
+   ['Existe problema que exige decisão?','Sim — 3 críticos','repasses 51% da receita','ISS em atraso · concentração NEO 68%']
+  ];
+  box.innerHTML='';
+  items.forEach(([q,a,b,c])=>{
+    const d=el('div','card');
+    d.innerHTML=`<div class="lab" style="color:var(--ink3);font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:600">${q}</div>
+      <div class="bignum" style="margin:9px 0 3px;color:var(--ink)">${a}</div>
+      <div style="font-size:12.5px;color:var(--accent);font-family:var(--mono);margin-bottom:4px">${b}</div>
+      <div style="font-size:12px;color:var(--ink2)">${c}</div>`;
+    box.appendChild(d);
+  });
+}
+
+/* =================== SVG chart primitives =================== */
+function svgEl(w,h){return `<svg class="chart" viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="xMidYMid meet">`;}
+
+/* grouped/line combo for RDE */
+function chartRDE(){
+  const W=560,H=300,pad={l:52,r:16,t:18,b:34};
+  const labels=D.dre.labels;
+  const receita=D.dre.receitaBruta;
+  const custoTot=labels.map((_,i)=>D.dre.custoVar[i]+D.dre.custoFixo[i]+D.dre.marketing[i]+D.dre.invest[i]);
+  const ebit=D.dre.lucroOper;
+  const max=Math.max(...receita,...custoTot,...ebit)*1.12;
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const n=labels.length, gw=iw/n;
+  const y=v=>pad.t+ih-(v/max)*ih;
+  let s=svgEl(W,H);
+  // gridlines
+  for(let i=0;i<=4;i++){const gv=max*i/4;const yy=y(gv);
+    s+=`<line class="gridline" x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}"/>`;
+    s+=`<text x="${pad.l-8}" y="${yy+3}" text-anchor="end">${fmtK(gv)}</text>`;}
+  const bw=gw*0.24;
+  labels.forEach((lab,i)=>{
+    const cx=pad.l+gw*i+gw/2;
+    const groups=[[receita[i],SER[0],'Receita'],[custoTot[i],SER[1],'Custo total'],[ebit[i],SER[2],'Lucro operacional']];
+    groups.forEach((g,j)=>{
+      const bx=cx-bw*1.5-3+ (bw+3)*j;
+      const bh=(g[0]/max)*ih, by=pad.t+ih-bh;
+      s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${Math.max(bh,1)}" rx="3" fill="${g[1]}"
+        data-tip="${lab}|${g[2]}|${fmt(g[0])}|${g[1]}" class="hbar"/>`;
+    });
+    s+=`<text class="axislab" x="${cx}" y="${H-12}" text-anchor="middle">${lab}</text>`;
+  });
+  s+='</svg>';
+  const host=document.getElementById('chartRDE');
+  host.innerHTML=`<div class="legend"><span><i style="background:${SER[0]}"></i>Receita</span><span><i style="background:${SER[1]}"></i>Custo total (var+fixo+mkt+invest)</span><span><i style="background:${SER[2]}"></i>Lucro operacional (EBIT)</span></div>`+s;
+  bindBars(host);
+}
+function bindBars(host){
+  host.querySelectorAll('.hbar').forEach(r=>{
+    r.style.cursor='pointer';
+    r.addEventListener('mousemove',e=>{const[a,b,c,col]=r.dataset.tip.split('|');
+      showTip(`<div class="tt">${a}</div><div class="tr"><span class="k"><span class="sw" style="background:${col}"></span>${b}</span><span class="v">${c}</span></div>`,e.clientX,e.clientY);});
+    r.addEventListener('mouseleave',hideTip);
+  });
+}
+
+function chartMargins(){
+  const W=560,H=300,pad={l:44,r:60,t:18,b:34};
+  const labels=D.dre.labels;
+  const series=[
+   ['Contribuição',[0.79,0.74],SER[2]],
+   ['Operacional',[0.71,0.63],SER[0]],
+   ['Líquida',[0.10,0.01],SER[4]]
+  ];
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const max=0.85;
+  const x=i=>pad.l+ (labels.length>1? iw*i/(labels.length-1):iw/2);
+  const y=v=>pad.t+ih-(v/max)*ih;
+  let s=svgEl(W,H);
+  for(let i=0;i<=4;i++){const gv=max*i/4;const yy=y(gv);
+    s+=`<line class="gridline" x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}"/>`;
+    s+=`<text x="${pad.l-8}" y="${yy+3}" text-anchor="end">${Math.round(gv*100)}%</text>`;}
+  series.forEach(([name,vals,col])=>{
+    let path='';vals.forEach((v,i)=>{path+=(i?'L':'M')+x(i)+' '+y(v)+' ';});
+    s+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/>`;
+    vals.forEach((v,i)=>{s+=`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${col}" stroke="#0f141d" stroke-width="2"
+      data-tip="${labels[i]}|${name}|${pct(v)}|${col}" class="hdot"/>`;});
+    const li=vals.length-1;
+    s+=`<text x="${x(li)+9}" y="${y(vals[li])+3}" fill="${col}" style="font-weight:600">${pct(vals[li],0)}</text>`;
+  });
+  labels.forEach((lab,i)=>s+=`<text class="axislab" x="${x(i)}" y="${H-12}" text-anchor="middle">${lab}</text>`);
+  s+='</svg>';
+  const host=document.getElementById('chartMargins');
+  host.innerHTML=`<div class="legend"><span><i style="background:${SER[2]}"></i>Contribuição</span><span><i style="background:${SER[0]}"></i>Operacional</span><span><i style="background:${SER[4]}"></i>Líquida</span></div>`+s;
+  host.querySelectorAll('.hdot').forEach(r=>{r.style.cursor='pointer';
+    r.addEventListener('mousemove',e=>{const[a,b,c,col]=r.dataset.tip.split('|');
+      showTip(`<div class="tt">${a}</div><div class="tr"><span class="k"><span class="sw" style="background:${col}"></span>${b}</span><span class="v">${c}</span></div>`,e.clientX,e.clientY);});
+    r.addEventListener('mouseleave',hideTip);});
+}
+
+/* =================== 02 DRE table =================== */
+function renderDRE(){
+  const R=D.dre, t=document.getElementById('dreTable');
+  const rows=[
+   ['head','RECEITA OPERACIONAL BRUTA','receitaBruta',false],
+   ['sub','Comissões do banco','comissoesBanco'],
+   ['sub','Outras entradas','outrasEntradas'],
+   ['sub','Devoluções / estornos recebidos','devolucoes'],
+   ['head','(−) Custo variável','custoVar',true],
+   ['sub','Impostos s/ faturamento','impostosFat'],
+   ['sub','Comissão de promotor','comPromotor'],
+   ['sub','Comissão de corretor / loja','comCorretor'],
+   ['total','(=) Margem de contribuição','margemContrib'],
+   ['head','(−) Custo fixo','custoFixo',true],
+   ['sub','Empresa (administrativas)','despAdmin'],
+   ['sub','Pessoal','pessoal'],
+   ['sub','Pró-labore','proLabore'],
+   ['total','(=) EBIT — Lucro operacional','lucroOper'],
+   ['head','(−) Marketing e consultoria','marketing',true],
+   ['head','(−) Investimentos, outros e reserva','invest',true],
+   ['total','(=) Resultado operacional','resultOper'],
+   ['head','(−) Repasses e adiantamentos ao grupo','repasses',true],
+   ['head','(−) IRPJ / CSLL pago no mês','irpjcsll',true],
+   ['total','(=) RESULTADO LÍQUIDO','resultLiq']
+  ];
+  let h=`<thead><tr><th>Linha</th><th class="num">Julho</th><th class="num">AV%</th><th class="num">Agosto</th><th class="num">AV%</th><th class="num">Var. R$</th><th class="num">AH%</th><th class="num">Acum.</th></tr></thead><tbody>`;
+  rows.forEach(([kind,label,key])=>{
+    const jul=R[key][0], ago=R[key][1], acc=jul+ago;
+    const avJ=jul/R.receitaBruta[0], avA=ago/R.receitaBruta[1];
+    const varv=ago-jul, ah=jul?(ago-jul)/jul:null;
+    const cls=kind==='total'?'total':kind==='head'?'head':'sub';
+    const ahtxt=ah==null?'<span class="muted">—</span>':((ah>=0?'+':'')+(ah*100).toFixed(0).replace('.',',')+'%');
+    const ahcls=ah==null?'':(ah>=0?'pos':'neg');
+    h+=`<tr class="${cls}"><td>${label}</td>
+      <td class="num">${fmt(jul)}</td><td class="num"><span class="avpill">${pct(avJ,0)}</span></td>
+      <td class="num">${fmt(ago)}</td><td class="num"><span class="avpill">${pct(avA,0)}</span></td>
+      <td class="num ${varv>=0?'':'neg'}">${(varv>=0?'+':'')+fmt(varv)}</td>
+      <td class="num ${ahcls}">${ahtxt}</td>
+      <td class="num">${fmt(acc)}</td></tr>`;
+  });
+  h+=`</tbody>`;
+  t.innerHTML=h;
+}
+
+/* waterfall */
+function chartWaterfall(){
+  const R=D.dre, i=1; // Agosto
+  const steps=[
+   ['Receita bruta',R.receitaBruta[i],'start'],
+   ['Impostos s/ fat.',-R.impostosFat[i],'neg'],
+   ['Comissões (var.)',-(R.comPromotor[i]+R.comCorretor[i]),'neg'],
+   ['Margem contrib.',R.margemContrib[i],'sub'],
+   ['Custo fixo',-R.custoFixo[i],'neg'],
+   ['EBIT',R.lucroOper[i],'sub'],
+   ['Mkt + Invest.',-(R.marketing[i]+R.invest[i]),'neg'],
+   ['Repasses grupo',-R.repasses[i],'neg'],
+   ['Result. líquido',R.resultLiq[i],'end']
+  ];
+  const W=560,H=320,pad={l:52,r:12,t:16,b:58};
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const max=R.receitaBruta[i]*1.05;
+  const y=v=>pad.t+ih-(v/max)*ih;
+  const n=steps.length, gw=iw/n, bw=gw*0.62;
+  let s=svgEl(W,H);
+  for(let g=0;g<=4;g++){const gv=max*g/4;const yy=y(gv);
+    s+=`<line class="gridline" x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}"/>`;
+    s+=`<text x="${pad.l-8}" y="${yy+3}" text-anchor="end">${fmtK(gv)}</text>`;}
+  let run=0;
+  steps.forEach((st,k)=>{
+    const [lab,val,type]=st;
+    const bx=pad.l+gw*k+(gw-bw)/2;
+    let top,bh,col;
+    if(type==='start'||type==='sub'||type==='end'){
+      top=y(val);bh=ih-(top-pad.t);run=val;
+      col= type==='end'?(val>=0?SER[2]:SER[1]) : (type==='start'?'#3a516e':'#2f4a63');
+    }else{
+      const from=run, to=run+val;
+      top=y(Math.max(from,to));bh=Math.abs(y(from)-y(to));run=to;
+      col=val<0?SER[1]:SER[2];
+    }
+    s+=`<rect x="${bx}" y="${top}" width="${bw}" height="${Math.max(bh,1.5)}" rx="2.5" fill="${col}"
+      data-tip="${lab}|${(val>=0?'+':'')+fmt(val)}|${col}" class="hbar" opacity="${type==='neg'||type==='start'||type==='sub'||type==='end'?0.95:0.95}"/>`;
+    // connector
+    if(k<n-1&&type!=='end'){const cy=y(run);s+=`<line x1="${bx}" y1="${cy}" x2="${bx+bw+gw-bw}" y2="${cy}" stroke="var(--line)" stroke-dasharray="2 2"/>`;}
+    // label
+    s+=`<text class="axislab" x="${bx+bw/2}" y="${H-38}" text-anchor="middle" transform="rotate(28 ${bx+bw/2} ${H-38})" style="font-size:9px">${lab}</text>`;
+  });
+  s+='</svg>';
+  const host=document.getElementById('chartWaterfall');
+  host.innerHTML=s;bindBars(host);
+}
+
+function renderMarginAudit(){
+  const box=document.getElementById('marginAudit');box.innerHTML='';
+  D.marginAudit.forEach(([name,real,meta,dir])=>{
+    const ok= dir==='min'? real>=meta : real<=meta;
+    const diff=(real-meta);
+    const cls=ok?'g':'r';
+    const sev=ok?'DENTRO':'FORA';
+    const w=Math.min(100,(real/Math.max(real,meta))*100);
+    const wm=Math.min(100,(meta/Math.max(real,meta))*100);
+    box.appendChild(el('div',null,`
+      <div class="statline" style="border:0;padding-bottom:2px">
+        <span class="k">${name}</span>
+        <span><span class="num" style="color:var(--ink)">${pct(real)}</span>
+          <span class="sev ${cls}" style="margin-left:8px">${sev}</span></span>
+      </div>
+      <div class="mini" style="padding:0 0 10px">
+        <span class="tag">meta ${pct(meta,0)}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${ok?'var(--good)':'var(--crit)'}"></div></div>
+        <span class="num" style="font-size:11px;color:${diff>=0&&dir==='min'||diff<=0&&dir==='max'?'var(--good)':'var(--crit)'}">${pp(dir==='max'?-diff:diff)}</span>
+      </div>`));
+  });
+}
+
+/* =================== 03 RECEITAS =================== */
+function renderReceita(){
+  // KPIs
+  const box=document.getElementById('recKpis');
+  const recJ=D.dre.comissoesBanco[0],recA=D.dre.comissoesBanco[1];
+  const neoA=756115.73,neoJ=346449.94;
+  const cards=[
+   {lab:'Receita de comissões',val:fmt(recA),g:gr(recA,recJ),hl:true,sub:'Agosto · bancos parceiros'},
+   {lab:'Ticket por parceiro',val:'5 parceiros',sub:'NEO, REVO, Verbin, Eagle, Futuro',g:null},
+   {lab:'Maior originador (NEO)',val:pct(neoA/recA,0),sub:fmt(neoA)+' em agosto',g:null,invert:true},
+   {lab:'Concentração NEO',val:pp(neoA/recA-neoJ/recJ),sub:'jul 48% → ago 68%',g:null,crit:true}
+  ];
+  box.innerHTML='';
+  cards.forEach(c=>{const d=el('div','card kpi'+(c.hl?' hl':''));
+    d.innerHTML=`<div class="accentbar"></div><div class="lab">${c.lab}</div><div class="val">${c.val}</div>
+    <div class="sub">${c.sub}</div><div class="foot">${c.g!=null?badge(c.g):'<span class="chip">'+(c.crit?'risco de concentração':'')+'</span>'}</div>`;
+    box.appendChild(d);});
+  chartBanks();
+  // concentration table
+  const ct=document.getElementById('concTable');
+  const b=D.banks.Agosto, tot=b.reduce((s,x)=>s+x[1],0);
+  let h='';b.forEach(([name,v],i)=>{const p=v/tot;
+    h+=`<div class="mini"><span style="min-width:56px;display:flex;align-items:center;gap:7px"><i style="width:9px;height:9px;border-radius:2px;background:${SER[i]};display:inline-block"></i>${name}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${p*100}%;background:${SER[i]}"></div></div>
+      <span class="num" style="min-width:96px;text-align:right">${fmt(v)} · ${pct(p,0)}</span></div>`;});
+  ct.innerHTML=h;
+  document.getElementById('concNote').innerHTML=`A concentração no maior parceiro <b>subiu de 48% para 68%</b> da receita entre julho e agosto. Dependência de um único banco é risco de receita — merece diversificação.`;
+  // comissões KPIs
+  const cbox=document.getElementById('comKpis');
+  const cpJ=D.dre.comPromotor[0],cpA=D.dre.comPromotor[1];
+  const ccc=[
+   {lab:'Comissão de promotor',val:fmt(cpA),g:gr(cpA,cpJ),sub:'Agosto · equipe própria',hl:true,invert:true},
+   {lab:'Comissão / receita',val:pct(cpA/D.dre.receitaBruta[1]),sub:'jul 16,4% → ago 15,4%',g:null},
+   {lab:'Comissão de corretor externo',val:fmt(D.dre.comCorretor[1]),g:gr(D.dre.comCorretor[1],D.dre.comCorretor[0]),sub:'parceiros de fora',invert:true},
+   {lab:'Custo total com pessoas',val:fmt(197305.99),sub:'comissão + salário operacional',g:null}
+  ];
+  cbox.innerHTML='';
+  ccc.forEach(c=>{const d=el('div','card kpi'+(c.hl?' hl':''));
+    d.innerHTML=`<div class="accentbar"></div><div class="lab">${c.lab}</div><div class="val">${c.val}</div>
+    <div class="sub">${c.sub}</div><div class="foot">${c.g!=null?badge(c.g,{invert:c.invert}):'<span class="chip">análise vertical</span>'}</div>`;
+    cbox.appendChild(d);});
+  chartPeople();
+}
+function chartBanks(){
+  const data=D.banks.Agosto, dataJ=Object.fromEntries(D.banks.Julho);
+  const W=560,H=270,pad={l:70,r:80,t:12,b:24};
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const max=Math.max(...data.map(d=>d[1]))*1.02;
+  const bh=ih/data.length*0.62, gap=ih/data.length;
+  let s=svgEl(W,H);
+  data.forEach(([name,v],i)=>{
+    const yy=pad.t+gap*i+(gap-bh)/2;
+    const w=(v/max)*iw;
+    s+=`<text x="${pad.l-10}" y="${yy+bh/2+4}" text-anchor="end" class="axislab">${name}</text>`;
+    s+=`<rect x="${pad.l}" y="${yy}" width="${w}" height="${bh}" rx="4" fill="${SER[i]}"
+       data-tip="${name}|${fmt(v)}|${SER[i]}" class="hbar"/>`;
+    s+=`<text x="${pad.l+w+8}" y="${yy+bh/2+4}" fill="var(--ink2)" style="font-weight:600">${fmt(v)}</text>`;
+  });
+  s+='</svg>';
+  const host=document.getElementById('chartBanks');host.innerHTML=s;bindBars(host);
+}
+function chartPeople(){
+  const parts=[['Comissão de promotor (variável)',172541.41,SER[0]],['Salário operacional (folha fixa)',24764.58,SER[3]]];
+  const tot=parts.reduce((s,x)=>s+x[1],0);
+  const W=560,H=120,pad={l:18,r:18,t:40,b:22};
+  const iw=W-pad.l-pad.r;let x=pad.l;let s=svgEl(W,H);
+  parts.forEach(([n,v,c],i)=>{const w=(v/tot)*iw;
+    s+=`<rect x="${x+ (i?2:0)}" y="${pad.t}" width="${w-(i?2:0)}" height="34" rx="4" fill="${c}" data-tip="${n}|${fmt(v)} · ${pct(v/tot,0)}|${c}" class="hbar"/>`;
+    s+=`<text x="${x+w/2}" y="${pad.t-8}" text-anchor="middle" fill="var(--ink2)" style="font-size:10px">${pct(v/tot,0)}</text>`;
+    s+=`<text x="${x+w/2}" y="${pad.t+55}" text-anchor="middle" class="axislab" style="font-size:10px">${n.split('(')[0]}</text>`;
+    x+=w;});
+  s+='</svg>';
+  const host=document.getElementById('chartPeople');host.innerHTML=s;bindBars(host);
+}
+
+/* =================== 04 DESPESAS =================== */
+// build category dataset for consulta + ranking
+function catData(){
+  const R=D.dre;
+  const cats=[
+   {name:'Comissão de promotor',key:'comPromotor',grp:'Custo variável'},
+   {name:'Impostos sobre faturamento',key:'impostosFat',grp:'Custo variável'},
+   {name:'Comissão de corretor / loja',key:'comCorretor',grp:'Custo variável'},
+   {name:'Empresa (despesas administrativas)',key:'despAdmin',grp:'Custo fixo',det:'empresa'},
+   {name:'Pessoal (folha)',key:'pessoal',grp:'Custo fixo',det:'pessoal'},
+   {name:'Marketing e consultoria',key:'marketing',grp:'Marketing'},
+   {name:'Investimentos, outros e reserva',key:'invest',grp:'Investimento',det:'invest'}
+  ];
+  const totDespJ=cats.reduce((s,c)=>s+R[c.key][0],0);
+  const totDespA=cats.reduce((s,c)=>s+R[c.key][1],0);
+  return {cats,totDespJ,totDespA};
+}
+const CONSULTA_ALIASES={
+ 'aluguel':'Empresa (despesas administrativas)','coworking':'Empresa (despesas administrativas)',
+ 'softwares':'Empresa (despesas administrativas)','sistemas':'Empresa (despesas administrativas)',
+ 'contabilidade':'Empresa (despesas administrativas)','telefonia':'Empresa (despesas administrativas)',
+ 'internet':'Empresa (despesas administrativas)','energia':'Empresa (despesas administrativas)',
+ 'jurídico':'Empresa (despesas administrativas)','juridico':'Empresa (despesas administrativas)',
+ 'administrativas':'Empresa (despesas administrativas)','tarifas':'Empresa (despesas administrativas)',
+ 'comissão':'Comissão de promotor','comissao':'Comissão de promotor','promotor':'Comissão de promotor',
+ 'corretor':'Comissão de corretor / loja','loja':'Comissão de corretor / loja',
+ 'impostos':'Impostos sobre faturamento','imposto':'Impostos sobre faturamento','pis':'Impostos sobre faturamento','cofins':'Impostos sobre faturamento','iss':'Impostos sobre faturamento',
+ 'marketing':'Marketing e consultoria','anúncios':'Marketing e consultoria','anuncios':'Marketing e consultoria','consultoria':'Marketing e consultoria',
+ 'pessoal':'Pessoal (folha)','salário':'Pessoal (folha)','salario':'Pessoal (folha)','folha':'Pessoal (folha)','bônus':'Pessoal (folha)',
+ 'investimento':'Investimentos, outros e reserva','obras':'Investimentos, outros e reserva','reserva':'Investimentos, outros e reserva',
+ 'repasse':'__REPASSE__','grupo':'__REPASSE__','intercompany':'__REPASSE__'
+};
+function renderSuggest(){
+  const s=document.getElementById('suggest');
+  const items=['Comissão de promotor','Impostos','Aluguel / Empresa','Marketing','Softwares','Pessoal','Investimentos / Obras','Repasses ao grupo'];
+  s.innerHTML='';
+  items.forEach(t=>{const b=el('button',null,t);
+    b.onclick=()=>{document.getElementById('consultaInput').value=t;doConsulta(t);
+      s.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');};
+    s.appendChild(b);});
+}
+function resolveCat(q){
+  q=q.trim().toLowerCase();if(!q)return null;
+  const {cats}=catData();
+  // direct name contains
+  let hit=cats.find(c=>c.name.toLowerCase().includes(q));
+  if(hit)return hit.name;
+  for(const k in CONSULTA_ALIASES){if(q.includes(k))return CONSULTA_ALIASES[k];}
+  return null;
+}
+function doConsulta(q){
+  const res=document.getElementById('consultaResult');
+  const name=resolveCat(q);
+  if(name==='__REPASSE__'){
+    const j=D.dre.repasses[0],a=D.dre.repasses[1];
+    res.innerHTML=consultaCard('Repasses e adiantamentos ao grupo',j,a,'movimentação de caixa','As transferências para Duplic, Tibre, EEM e sócios não são despesa de resultado — são movimentação intercompany. Representam 51% da receita de agosto e são a maior saída de caixa.',D.intercompany,true);
+    return;
+  }
+  if(!name){res.innerHTML=`<div class="card" style="text-align:center;color:var(--ink3);padding:30px">
+    <div style="font-size:15px;margin-bottom:6px">Nenhuma categoria encontrada para “${q}”.</div>
+    <div style="font-size:12.5px">Tente: comissão, aluguel, impostos, marketing, softwares, pessoal, obras, repasse.</div></div>`;return;}
+  const {cats,totDespJ,totDespA}=catData();
+  const c=cats.find(x=>x.name===name);
+  const j=D.dre[c.key][0],a=D.dre[c.key][1];
+  let det=null;
+  if(c.det==='empresa')det={Julho:D.empresa.Julho,Agosto:D.empresa.Agosto,label:'fornecedor / natureza'};
+  if(c.det==='pessoal')det={Julho:D.pessoalDet.Julho,Agosto:D.pessoalDet.Agosto,label:'natureza'};
+  if(c.det==='invest')det={Julho:D.investDet.Julho,Agosto:D.investDet.Agosto,label:'natureza'};
+  res.innerHTML=consultaCard(c.name,j,a,c.grp,null,det?det.Agosto:null,false,{totDespJ,totDespA,det});
+}
+function consultaCard(name,j,a,grp,customNote,detail,isRepasse,extra){
+  const tot=j+a, g=gr(a,j);
+  const recA=D.dre.receitaBruta[1],recJ=D.dre.receitaBruta[0];
+  const pctRecA=a/recA, pctRecJ=j/recJ;
+  let pctDespA='—',pctDespJ='—';
+  if(extra&&extra.totDespA){pctDespA=pct(a/extra.totDespA,1);pctDespJ=pct(j/extra.totDespJ,1);}
+  // mini spark bars jul/ago
+  const mx=Math.max(j,a);
+  let html=`<div class="card">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><div class="lab" style="color:var(--ink3);font-size:11px;text-transform:uppercase;letter-spacing:.05em">${grp}</div>
+        <h3 style="font-size:19px;margin-top:4px">${name}</h3></div>
+      <div style="text-align:right"><div class="bignum" style="font-size:24px;color:var(--ink)">${fmt(tot)}</div>
+        <div style="font-size:11px;color:var(--ink3)">total Jul+Ago</div></div>
+    </div>
+    <div class="grid g4" style="margin-top:18px;gap:12px">
+      ${miniStat('Julho',fmt(j),'')}
+      ${miniStat('Agosto',fmt(a),'')}
+      ${miniStat('Variação',badge(g,{invert:!isRepasse}),(a-j>=0?'+':'')+fmt(a-j))}
+      ${miniStat('% da receita',pct(pctRecA),'jul '+pct(pctRecJ,1))}
+    </div>
+    <div class="grid g2" style="margin-top:12px;gap:12px">
+      ${miniStat('% das despesas de resultado',pctDespA, isRepasse?'não entra no resultado':'jul '+pctDespJ)}
+      ${miniStat('Participação',isRepasse?'movimentação de caixa':(extra&&extra.totDespA?'ranking de despesas':''),'')}
+    </div>`;
+  // evolution mini chart
+  html+=`<div style="margin-top:18px"><div style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Evolução</div>
+    <div class="mini"><span style="min-width:48px">Julho</span><div class="bar-track"><div class="bar-fill" style="width:${j/mx*100}%;background:${SER[0]}"></div></div><span class="num" style="min-width:100px;text-align:right">${fmt(j)}</span></div>
+    <div class="mini"><span style="min-width:48px">Agosto</span><div class="bar-track"><div class="bar-fill" style="width:${a/mx*100}%;background:${SER[1]}"></div></div><span class="num" style="min-width:100px;text-align:right">${fmt(a)}</span></div>
+  </div>`;
+  if(customNote)html+=`<div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>${customNote}</span></div>`;
+  // detail table
+  if(detail&&detail.length){
+    html+=`<div style="margin-top:20px"><div style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Detalhamento — Agosto</div><div class="tbl-wrap"><table><thead><tr><th>Item</th><th class="num">Valor</th><th class="num">%</th></tr></thead><tbody>`;
+    const dtot=detail.reduce((s,x)=>s+x[1],0);
+    detail.forEach(([n,v])=>{html+=`<tr><td>${n}</td><td class="num">${fmt(v)}</td><td class="num muted">${pct(v/dtot,0)}</td></tr>`;});
+    html+=`<tr class="total"><td>Total</td><td class="num">${fmt(dtot)}</td><td class="num">100%</td></tr></tbody></table></div></div>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+function miniStat(k,v,sub){return `<div style="background:var(--bg);border:1px solid var(--line-soft);border-radius:9px;padding:11px 13px">
+  <div style="font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;font-weight:600">${k}</div>
+  <div class="num" style="font-size:16px;margin-top:5px;color:var(--ink)">${v}</div>
+  ${sub?'<div style="font-size:11px;color:var(--ink3);margin-top:2px">'+sub+'</div>':''}</div>`;}
+
+function renderRanking(){
+  const {cats}=catData();
+  const rows=cats.map(c=>({name:c.name,j:D.dre[c.key][0],a:D.dre[c.key][1]}))
+    .sort((x,y)=>y.a-x.a);
+  const totA=rows.reduce((s,r)=>s+r.a,0);
+  const max=rows[0].a;
+  let h=`<div style="padding:12px 12px 4px">`;
+  rows.forEach((r,i)=>{
+    const g=gr(r.a,r.j);
+    const growing=g!=null&&g>0.565; // acima do crescimento da receita
+    h+=`<div class="mini" style="padding:11px 4px;border-bottom:1px solid var(--line-soft)">
+      <span style="min-width:250px;display:flex;align-items:center;gap:10px">
+        <span class="num" style="color:var(--ink3);font-size:12px">${String(i+1).padStart(2,'0')}</span>
+        <span>${r.name}</span>
+        ${growing?'<span class="sev y" title="cresceu acima da receita (+56,5%)">↑ acima da receita</span>':''}</span>
+      <div class="bar-track" style="height:10px"><div class="bar-fill" style="width:${r.a/max*100}%;background:${growing?'var(--warn)':SER[0]}"></div></div>
+      <span style="min-width:190px;text-align:right;display:flex;gap:10px;justify-content:flex-end;align-items:center">
+        <span class="num" style="color:var(--ink)">${fmt(r.a)}</span>
+        <span class="chip" style="min-width:38px">${pct(r.a/totA,0)}</span>
+        ${badge(g,{invert:true})}</span></div>`;
+  });
+  h+=`</div>`;
+  document.getElementById('expRanking').innerHTML=h;
+}
+
+function renderTax(){
+  const box=document.getElementById('taxKpis');
+  const cards=[
+   {lab:'Impostos pagos (Jul)',val:fmt(D.tax.pagoJul),sub:'PIS/COFINS/ISS + INSS/FGTS',g:null,cls:''},
+   {lab:'A pagar em setembro',val:fmt(D.tax.aPagarMes),sub:'ref. agosto · vence 25/09',crit:true},
+   {lab:'IRPJ / CSLL provisão',val:fmt(D.tax.irpjcsllProv),sub:'3º tri · vence 31/10',warn:true},
+   {lab:'Em atraso',val:fmt(20574.72+188.14),sub:'ISS jul + 5 DARFs',crit:true}
+  ];
+  box.innerHTML='';
+  cards.forEach(c=>{const d=el('div','card kpi');
+    d.innerHTML=`<div class="accentbar"></div><div class="lab">${c.lab}</div><div class="val">${c.val}</div>
+    <div class="sub">${c.sub}</div><div class="foot">${c.crit?'<span class="sev r">AÇÃO REQUERIDA</span>':c.warn?'<span class="sev y">RESERVAR</span>':'<span class="sev g">PAGO</span>'}</div>`;
+    box.appendChild(d);});
+  chartTax();
+  // calendar
+  const cal=document.getElementById('taxCal');let h='';
+  D.tax.calendario.forEach(([date,desc,v,sev])=>{
+    h+=`<div class="statline"><span class="k" style="display:flex;gap:10px;align-items:center">
+      <span class="tag" style="color:var(--${sev==='r'?'crit':sev==='y'?'warn':'ink2'})">${date}</span>${desc}</span>
+      <span class="v" style="color:var(--ink)">${fmt(v)}</span></div>`;
+  });
+  cal.innerHTML=h;
+}
+function chartTax(){
+  const trib=[['PIS',D.tax.apurado.PIS,SER[2]],['COFINS',D.tax.apurado.COFINS,SER[0]],['ISS',D.tax.apurado.ISS,SER[3]]];
+  const W=560,H=250,pad={l:52,r:16,t:14,b:34};
+  const labels=['Julho','Agosto'];
+  const totals=[D.tax.totalApurado[0],D.tax.totalApurado[1]];
+  const max=Math.max(...totals)*1.12;
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b, gw=iw/labels.length;
+  const y=v=>pad.t+ih-(v/max)*ih;
+  let s=svgEl(W,H);
+  for(let i=0;i<=4;i++){const gv=max*i/4;const yy=y(gv);
+    s+=`<line class="gridline" x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}"/>`;
+    s+=`<text x="${pad.l-8}" y="${yy+3}" text-anchor="end">${fmtK(gv)}</text>`;}
+  const bw=gw*0.34;
+  labels.forEach((lab,i)=>{
+    const cx=pad.l+gw*i+gw/2; let acc=0;
+    trib.forEach(([n,vals,col],k)=>{
+      const v=vals[i];const bh=(v/max)*ih;const by=pad.t+ih-(acc/max*ih)-bh;
+      s+=`<rect x="${cx-bw/2}" y="${by}" width="${bw}" height="${Math.max(bh,1)}" rx="${k===trib.length-1?3:0}" fill="${col}"
+        data-tip="${lab} · ${n}|${fmt(v)}|${col}" class="hbar" stroke="#10151d" stroke-width="1"/>`;
+      acc+=v;});
+    s+=`<text x="${cx}" y="${y(acc)-8}" text-anchor="middle" fill="var(--ink2)" style="font-weight:600;font-size:11px">${fmt(acc)}</text>`;
+    s+=`<text class="axislab" x="${cx}" y="${H-12}" text-anchor="middle">${lab}</text>`;
+  });
+  s+='</svg>';
+  const host=document.getElementById('chartTax');
+  host.innerHTML=`<div class="legend"><span><i style="background:${SER[2]}"></i>PIS</span><span><i style="background:${SER[0]}"></i>COFINS</span><span><i style="background:${SER[3]}"></i>ISS</span></div>`+s;
+  bindBars(host);
+}
+
+/* =================== 05 CASH FLOW =================== */
+function renderCash(){
+  const box=document.getElementById('cashKpis');
+  const cards=[
+   {lab:'Saldo em caixa (31/08)',val:fmt(D.cash.saldoFimAgo),sub:'Santander + Inter · sem CDB',hl:true},
+   {lab:'Saídas de caixa — Agosto',val:fmt(D.cash.saidasAgoTotal),sub:'inclui CDB e repasses',invert:true},
+   {lab:'Resultado projetado (set)',val:fmt(D.cash.resultProxMes),sub:'projeção de caixa',g:null},
+   {lab:'Caixa projetado em 6 meses',val:fmt(D.cash.caixa6m),sub:'acima da reserva mínima',good:true}
+  ];
+  box.innerHTML='';
+  cards.forEach(c=>{const d=el('div','card kpi'+(c.hl?' hl':''));
+    d.innerHTML=`<div class="accentbar"></div><div class="lab">${c.lab}</div><div class="val">${c.val}</div>
+    <div class="sub">${c.sub}</div><div class="foot">${c.good?'<span class="sev g">SAUDÁVEL</span>':c.invert?'<span class="chip">visão banco</span>':'<span class="chip">projeção</span>'}</div>`;
+    box.appendChild(d);});
+  chartOutflow();chartProjection();
+  // AP list
+  const ap=D.ap;
+  document.getElementById('apList').innerHTML=`
+    ${apLine('Contas vencidas',ap.vencidas,ap.vencidas>0?'r':'g',ap.vencidas>0?'gerando multa/juros':'nada vencido')}
+    ${apLine('Vence hoje',ap.venceHoje,'g','nada vence hoje')}
+    ${apLine('Próximos 7 dias',ap.prox7,'y','programar pagamento')}
+    ${apLine('Próximos 30 dias',ap.prox30,'g','coberto pelo caixa')}
+    ${apLine('Faturas de cartão a vencer',ap.cartao,'','Inter 3448')}
+    ${apLine('Total de contas em aberto',ap.totalAberto,'','carteira total, inclui 2027')}`;
+  // intercompany
+  const ic=D.intercompany, ictot=ic.reduce((s,x)=>s+x[1],0), icmax=ic[0][1];
+  let h='';ic.forEach(([n,v],i)=>{h+=`<div class="mini"><span style="min-width:78px">${n}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${v/icmax*100}%;background:${SER[i%6]}"></div></div>
+    <span class="num" style="min-width:110px;text-align:right">${fmt(v)} · ${pct(v/ictot,0)}</span></div>`;});
+  document.getElementById('icList').innerHTML=h;
+}
+function apLine(k,v,sev,note){return `<div class="statline">
+  <span class="k">${k}${note?' <span class="chip">· '+note+'</span>':''}</span>
+  <span class="v" style="color:${sev==='r'?'var(--crit)':sev==='y'?'var(--warn)':sev==='g'?'var(--good)':'var(--ink)'}">${fmt(v)}</span></div>`;}
+
+function chartOutflow(){
+  const data=D.cash.outflow, tot=D.cash.saidasAgoTotal;
+  const W=560,H=300,pad={l:150,r:80,t:10,b:14};
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const max=data[0][1]*1.02, gap=ih/data.length, bh=gap*0.64;
+  let s=svgEl(W,H);
+  data.forEach(([n,v],i)=>{const yy=pad.t+gap*i+(gap-bh)/2;const w=(v/max)*iw;
+    const isCash=(n.includes('CDB')||n.includes('repasses'));
+    const col=isCash?'#3a516e':SER[0];
+    s+=`<text x="${pad.l-10}" y="${yy+bh/2+4}" text-anchor="end" class="axislab" style="font-size:10px">${n}</text>`;
+    s+=`<rect x="${pad.l}" y="${yy}" width="${w}" height="${bh}" rx="4" fill="${col}" data-tip="${n}|${fmt(v)} · ${pct(v/tot,0)}|${col}" class="hbar"/>`;
+    s+=`<text x="${pad.l+w+8}" y="${yy+bh/2+4}" fill="var(--ink2)" style="font-size:10px;font-weight:600">${pct(v/tot,0)}</text>`;});
+  s+='</svg>';
+  const host=document.getElementById('chartOutflow');
+  host.innerHTML=`<div class="legend"><span><i style="background:#3a516e"></i>Movimentação (CDB / repasses)</span><span><i style="background:${SER[0]}"></i>Despesa operacional</span></div>`+s;
+  bindBars(host);
+}
+function chartProjection(){
+  const L=D.cash.projLabels, V=D.cash.projSaldo, realIdx=D.cash.projRealizadoIdx;
+  const W=560,H=290,pad={l:56,r:20,t:16,b:32};
+  const iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+  const max=Math.max(...V)*1.12, min=0;
+  const x=i=>pad.l+iw*i/(L.length-1);
+  const y=v=>pad.t+ih-((v-min)/(max-min))*ih;
+  let s=svgEl(W,H);
+  for(let i=0;i<=4;i++){const gv=max*i/4;const yy=y(gv);
+    s+=`<line class="gridline" x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}"/>`;
+    s+=`<text x="${pad.l-8}" y="${yy+3}" text-anchor="end">${fmtK(gv)}</text>`;}
+  // area
+  let area=`M${x(0)} ${y(V[0])} `;V.forEach((v,i)=>area+=`L${x(i)} ${y(v)} `);
+  area+=`L${x(L.length-1)} ${pad.t+ih} L${x(0)} ${pad.t+ih} Z`;
+  s+=`<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SER[0]}" stop-opacity=".28"/><stop offset="1" stop-color="${SER[0]}" stop-opacity="0"/></linearGradient></defs>`;
+  s+=`<path d="${area}" fill="url(#pg)"/>`;
+  // line: solid up to realIdx, dashed after
+  let lp='';V.forEach((v,i)=>lp+=(i?'L':'M')+x(i)+' '+y(v)+' ');
+  s+=`<path d="${lp}" fill="none" stroke="${SER[0]}" stroke-width="2.5" stroke-linecap="round"/>`;
+  // dashed segment for projected part overlay
+  s+=`<line x1="${x(realIdx)}" y1="${pad.t}" x2="${x(realIdx)}" y2="${pad.t+ih}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+  s+=`<text x="${x(realIdx)+6}" y="${pad.t+12}" fill="var(--ink3)" style="font-size:9px">← realizado | projetado →</text>`;
+  V.forEach((v,i)=>{const isReal=i<=realIdx;
+    s+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${isReal?SER[0]:'#0f141d'}" stroke="${SER[0]}" stroke-width="2"
+      data-tip="${L[i]}|${isReal?'Realizado':'Projetado'} · ${fmt(v)}|${SER[0]}" class="hdot"/>`;});
+  L.forEach((lab,i)=>s+=`<text class="axislab" x="${x(i)}" y="${H-11}" text-anchor="middle">${lab}</text>`);
+  s+='</svg>';
+  const host=document.getElementById('chartProjection');host.innerHTML=s;
+  host.querySelectorAll('.hdot').forEach(r=>{r.style.cursor='pointer';
+    r.addEventListener('mousemove',e=>{const[a,b,col]=r.dataset.tip.split('|');
+      showTip(`<div class="tt">${a}</div><div class="tr"><span class="k"><span class="sw" style="background:${col}"></span>Saldo</span><span class="v">${b.split(' · ')[1]}</span></div><div style="font-size:11px;color:var(--ink3);margin-top:3px">${b.split(' · ')[0]}</div>`,e.clientX,e.clientY);});
+    r.addEventListener('mouseleave',hideTip);});
+}
+
+/* alerts */
+const ALERTS=[
+ ['r','Resultado líquido desabou apesar de receita recorde','Crítico',
+  'A receita cresceu +56,5% mas o resultado líquido caiu −87,8% (R$ 70.467 → R$ 8.610). O EBIT subiu; o resultado foi consumido pelos itens abaixo do EBIT — investimentos/obras (R$ 114.215) e repasses ao grupo (R$ 573.357).',
+  'Impacto: −R$ 61.857 no resultado do mês'],
+ ['r','Repasses ao grupo consomem 51% da receita','Crítico',
+  'R$ 573.357 transferidos a Duplic, Tibre, EEM e sócios — 51% da receita, contra teto de referência de 35%. É a maior saída de caixa do mês e o principal item que separa o EBIT do resultado líquido.',
+  'Impacto: 16 p.p. acima do teto · maior saída de caixa'],
+ ['r','Impostos em atraso e concentração de vencimentos','Crítico',
+  'ISS de julho (R$ 20.574,72) venceu em 31/08 e 5 DARFs (R$ 188,14) vencem 15/09. Em 25/09 vencem R$ 159.610 de PIS/COFINS/ISS sobre agosto. Total a desembolsar em setembro: R$ 159.798.',
+  'Impacto: R$ 159.798 em setembro + R$ 20.763 em atraso'],
+ ['r','Concentração de receita no parceiro NEO','Crítico',
+  'A NEO passou de 48% para 68% da receita de comissões entre julho e agosto. Dependência de um único banco parceiro é risco direto de receita.',
+  'Impacto: 68% da receita em um só originador'],
+ ['y','Margem de contribuição em queda','Médio',
+  'A margem de contribuição recuou de 79% para 74% (−5 p.p.). O custo variável cresceu +93,7%, acima da receita (+56,5%): impostos s/ faturamento +200,8% e comissão de corretor externo +832%.',
+  'Impacto: −5 p.p. de margem · R$ ~56 mil de margem perdida'],
+ ['y','Custo fixo cresceu acima da receita','Médio',
+  'Custo fixo +105,7% (R$ 59.844 → R$ 123.056). Pessoal +183%, softwares +202% e confraternizações/eventos de R$ 501 para R$ 19.828. Estrutura subindo mais rápido que o faturamento.',
+  'Impacto: +R$ 63.213 de custo fixo no mês'],
+ ['y','Margem de segurança quase nula','Médio',
+  'Ponto de equilíbrio de agosto: R$ 1.108.463, contra receita de R$ 1.120.071 — margem de segurança de apenas 1%. A operação fecha no zero a zero por causa dos repasses e investimentos.',
+  'Impacto: receita pode cair só 1% antes do prejuízo'],
+ ['g','Comissão de promotor sob controle','Positivo',
+  'A comissão de promotor cresceu +46,7%, abaixo do crescimento da receita (+56,5%), caindo de 16,4% para 15,4% do faturamento. O custo variável de produção está sendo bem gerido — o problema está fora dele.',
+  'Ganho: −1,0 p.p. de comissão sobre receita']
+];
+function renderAlerts(){
+  const box=document.getElementById('alerts');box.innerHTML='';
+  ALERTS.forEach(([sev,title,lvl,body,imp])=>{
+    const d=el('div','alert '+sev);
+    d.innerHTML=`<div class="dot"></div><div style="flex:1">
+      <div class="atitle">${title}<span class="sev ${sev}">${lvl}</span></div>
+      <div class="abody">${body}</div><div class="aimp">${imp}</div></div>`;
+    box.appendChild(d);
+  });
+}
+function renderExec(){
+  document.getElementById('execAnalysis').innerHTML=`
+   <p style="margin:0 0 14px"><b style="color:var(--ink)">O que aconteceu.</b> Entre julho e agosto o faturamento saltou de R$ 715.767 para R$ 1.120.071 (<span class="pos">+56,5%</span>), puxado pela comissão da NEO. Ainda assim, o resultado líquido do mês recuou de R$ 70.468 para R$ 8.610 (<span class="neg">−87,8%</span>).</p>
+   <p style="margin:0 0 14px"><b style="color:var(--ink)">Onde mudou.</b> O EBIT (lucro operacional) cresceu de R$ 506.601 para R$ 707.783 — a operação em si melhorou. A deterioração do resultado veio <b>abaixo do EBIT</b>: investimentos e obras subiram de R$ 4.327 para R$ 114.215, e os repasses ao grupo de R$ 428.409 para R$ 573.357 (51% da receita). Na parte variável, impostos sobre faturamento (+201%) e comissão de corretor externo (+832%) comprimiram a margem de contribuição de 79% para 74%.</p>
+   <p style="margin:0 0 14px"><b style="color:var(--ink)">Qual o impacto.</b> A margem de segurança caiu para 1%: o ponto de equilíbrio de agosto (R$ 1.108.463) ficou praticamente colado na receita. Em caixa, agosto teve R$ 1.647.461 de saídas, das quais 68% foram movimentações não-operacionais (CDB e repasses), e não custo de operar.</p>
+   <p style="margin:0 0 14px"><b style="color:var(--ink)">O que merece atenção / investigação.</b> Três pontos exigem decisão da diretoria: <b>(1)</b> a política de repasses ao grupo, que sozinha explica quase toda a diferença entre EBIT e resultado; <b>(2)</b> a natureza das obras/benfeitorias de R$ 66.414 e das "despesas — outros" de R$ 47.801 lançadas em agosto; <b>(3)</b> a concentração de 68% da receita na NEO.</p>
+   <p style="margin:0"><b style="color:var(--ink)">Ressalva de dados.</b> A causa da queda do resultado é identificável pela base (repasses + investimentos). Já a <i>natureza específica</i> das "despesas — outros" (R$ 47.801) não é detalhável somente pela base financeira — <b>recomenda-se investigar a composição da conta</b>. O detalhamento de comissão por promotor exige normalização das descrições de PIX.</p>`;
+}
+const PLAN=[
+ ['r','Repasses ao grupo em 51% da receita','R$ 573.357/mês saindo do caixa','Política de repasse acima do resultado próprio da Metta (T3 R$ 581.967 vs repasse R$ 573.357)','Definir teto de repasse ligado ao resultado; marcar quanto é comissão de terceiros (pass-through) vs. custo real da Metta','Alta'],
+ ['r','Impostos: atraso + concentração de vencimentos','R$ 20.763 em atraso + R$ 159.798 em setembro','ISS de julho não quitado; guias emitidas não pagas','Quitar ISS jul (R$ 20.574,72) e os 5 DARFs (R$ 188,14) imediatamente; reservar R$ 39.559 de IRPJ/CSLL para 31/10','Alta'],
+ ['r','Concentração de 68% da receita na NEO','Risco de receita se o parceiro reduzir volume','Crescimento de agosto concentrado em um originador','Diversificar carteira de bancos parceiros; monitorar participação por parceiro mês a mês','Alta'],
+ ['y','Investimentos/obras de R$ 114.215 sem detalhe','−R$ 114.215 no resultado do mês','Obras (R$ 66.414) + "despesas — outros" (R$ 47.801) não detalhadas','Abrir a composição de "despesas — outros"; separar CAPEX (obra) de despesa recorrente','Média'],
+ ['y','Custo fixo subindo acima da receita','+R$ 63.213 de custo fixo no mês','Pessoal +183%, softwares +202%, eventos R$ 19.828','Revisar contratos de software e política de eventos; acompanhar custo fixo/receita (meta 12%)','Média'],
+ ['g','Comissão de promotor bem gerida','−1,0 p.p. sobre receita','Comissão cresceu abaixo da receita','Manter a política atual; usar como referência de eficiência variável','Baixa']
+];
+function renderPlan(){
+  const box=document.getElementById('insights');box.innerHTML='';
+  PLAN.forEach(([sev,prob,imp,causa,acao,prio])=>{
+    const d=el('div','insight');
+    d.innerHTML=`<div class="ihead"><div class="prob">${prob}</div>
+      <span class="prio ${sev}">${prio==='Alta'?'🔴 '+prio:prio==='Média'?'🟡 '+prio:'🟢 '+prio}</span></div>
+      <div class="row"><span class="k">Impacto financeiro</span><span class="v"><b>${imp}</b></span></div>
+      <div class="row"><span class="k">Possível causa</span><span class="v">${causa}</span></div>
+      <div class="row"><span class="k">Ação recomendada</span><span class="v">${acao}</span></div>`;
+    box.appendChild(d);
+  });
+}
+
+/* =================== tabs + period wiring =================== */
+function switchTab(name){
+  document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('active',p.id===name));
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
+  window.scrollTo({top:0,behavior:'instant'in window?'instant':'auto'});
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+document.querySelectorAll('.period button').forEach(b=>b.onclick=()=>{
+  PERIOD=b.dataset.period;
+  document.querySelectorAll('.period button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  renderKPIs();
+});
+
+/* consulta wiring */
+document.getElementById('consultaInput').addEventListener('input',e=>{
+  document.querySelectorAll('#suggest button').forEach(x=>x.classList.remove('on'));
+  doConsulta(e.target.value);});
+
+/* =================== init =================== */
+renderKPIs();renderQuickRead();chartRDE();chartMargins();
+renderDRE();chartWaterfall();renderMarginAudit();
+renderReceita();
+renderSuggest();doConsulta('Comissão de promotor');renderRanking();renderTax();
+renderCash();renderAlerts();renderExec();renderPlan();
+document.querySelector('#suggest button').classList.add('on');
+addEventListener('resize',()=>{ // redraw charts responsive tooltips ok; charts are vw-based, nothing needed
+});
+</script>
